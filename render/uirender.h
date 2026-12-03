@@ -29,6 +29,7 @@
 #include <QFile>
 #include <QMimeData>
 #include <QTime>
+#include <QElapsedTimer>
 #include <QWheelEvent>
 #include <QGesture>
 #include <QtCore/qmath.h>
@@ -78,7 +79,7 @@ public:
     QString defaultStatusTip, cursorStatusTip, curveStatusTip, triggerStatusTip;
 private:
     NxDocument *documentToRender;
-    QTime renderMeasure;
+    QElapsedTimer renderMeasure;
     UiRenderSelection selectionRect;
     NxObject *selectedHover;
     UiRenderSelection selection;

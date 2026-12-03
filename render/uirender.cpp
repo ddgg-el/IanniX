@@ -98,11 +98,9 @@ bool UiRender::loadTexture(UiRenderTexture *texture, bool gl) {
             glEnable(GL_TEXTURE_2D);
             glGenTextures(1, &(texture->texture));
             glBindTexture(GL_TEXTURE_2D, texture->texture);
-#ifdef USE_GLWIDGET
-            QImage tex = QGLWidget::convertToGLFormat(QImage(texture->filename.absoluteFilePath()));
-#else
-            QImage tex = QGLWidget::convertToGLFormat(QImage(texture->filename.absoluteFilePath()));
-#endif
+
+            QImage tex = QImage(texture->filename.absoluteFilePath()).convertToFormat(QImage::Format_RGBA8888).flipped(Qt::Vertical);
+
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, tex.width(), tex.height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, tex.bits());
 #ifdef Q_OS_MAC
             glGenerateMipmap(GL_TEXTURE_2D);
@@ -778,11 +776,11 @@ void UiRender::wheelEvent(QWheelEvent *event) {
 
     //Zoom calculation
     if(mouse3D) {
-        scaleDest = qMax((qreal)0, scale - (qreal)event->delta() / 150.0F);
+        scaleDest = qMax((qreal)0, scale - (qreal)event->angleDelta().y() / 150.0F);
         //refresh();
     }
-    else if(event->modifiers() & Qt::ShiftModifier) Application::current->execute(QString("%1 %2").arg(COMMAND_ZOOM).arg(Render::zoomValue - (qreal)event->delta() / 3.0F), ExecuteSourceGui);
-    else                                            Application::current->execute(QString("%1 %2").arg(COMMAND_ZOOM).arg(Render::zoomValue - (qreal)event->delta() / 15.0F), ExecuteSourceGui);
+    else if(event->modifiers() & Qt::ShiftModifier) Application::current->execute(QString("%1 %2").arg(COMMAND_ZOOM).arg(Render::zoomValue - (qreal)event->angleDelta().y() / 3.0F), ExecuteSourceGui);
+    else                                            Application::current->execute(QString("%1 %2").arg(COMMAND_ZOOM).arg(Render::zoomValue - (qreal)event->angleDelta().y() / 15.0F), ExecuteSourceGui);
 }
 void UiRender::mousePressEvent(QMouseEvent *event) {
     //Save state when pressed
