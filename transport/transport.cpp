@@ -120,9 +120,9 @@ void Transport::refreshPerformances() {
             else
                 ui->perfCpuEdit->setStyleSheet("color: #FF2C00;");
         }
-        if((!ui->perfSchedulerEdit->hasFocus()) && (timerOk))
+        if((!ui->perfSchedulerEdit->hasFocus()) && (timerOk) && (perfSchedulerCounterTime != 0))
             ui->perfSchedulerEdit->setText(QString::number(qRound(1000.0F * perfSchedulerRefreshTime / perfSchedulerCounterTime)));
-        if(!ui->perfOpenGLEdit->hasFocus())
+        if((!ui->perfOpenGLEdit->hasFocus()) && (perfOpenGLRefreshTime != 0))
             ui->perfOpenGLEdit->setText(QString::number(qRound(1.0F * perfOpenGLCounterTime / perfOpenGLRefreshTime)));
     }
     perfSchedulerRefreshTime = 0;

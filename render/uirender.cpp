@@ -482,35 +482,23 @@ void UiRender::paintGL() {
             qDebug() << "Syphon server initialized";
         }
         if(interfaceSyphon->serverEnable) {
-            qDebug() << "Publishing to Syphon, screen size:" << renderSize.width() << "x" << renderSize.height();
-            
-            // Create a texture for Syphon to publish
-            glEnable(GL_TEXTURE_2D);
-            if(!interfaceSyphon->serverTexture) {
-                glGenTextures(1, &interfaceSyphon->serverTexture);
-                qDebug() << "Generated new texture for Syphon:" << interfaceSyphon->serverTexture;
+            QSize syphonSize(renderSize.width()  * OpenGlDrawing::dpi,
+                             renderSize.height() * OpenGlDrawing::dpi);
+
+            // (Ri)crea il framebuffer normale se manca o se la finestra ha cambiato dimensione
+            if(!syphonFbo || syphonFbo->size() != syphonSize) {
+                delete syphonFbo;
+                syphonFbo = new QOpenGLFramebufferObject(syphonSize);
             }
-            
-            // Bind the texture and copy the framebuffer
-            glBindTexture(GL_TEXTURE_2D, interfaceSyphon->serverTexture);
-            
-            // Apply texture parameters for better quality
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            
-            // Copy the current framebuffer to the texture
-            glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 0, 0, 
-                          renderSize.width() * OpenGlDrawing::dpi, 
-                          renderSize.height() * OpenGlDrawing::dpi, 0);
-            
-            // Publish the texture to Syphon - fix: remove first parameter (texture ID)
-            // The serverTexture is likely a property already accessible in the publishTexture method
-            interfaceSyphon->publishTexture(GL_TEXTURE_2D, 
-                                          renderSize.width() * OpenGlDrawing::dpi, 
-                                          renderSize.height() * OpenGlDrawing::dpi);
-            glDisable(GL_TEXTURE_2D);
+
+            // "Riassume" il framebuffer multisample del widget in quello normale
+            // (sorgente nullptr = il framebuffer in cui stiamo disegnando)
+            QOpenGLFramebufferObject::blitFramebuffer(syphonFbo, QRect(QPoint(0, 0), syphonSize),
+                                                      nullptr,   QRect(QPoint(0, 0), syphonSize));
+
+            // Pubblica la texture del framebuffer normale
+            interfaceSyphon->serverTexture = syphonFbo->texture();
+            interfaceSyphon->publishTexture(GL_TEXTURE_2D, syphonSize.width(), syphonSize.height());
         }
 
         //Import Syphon

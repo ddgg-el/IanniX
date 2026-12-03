@@ -35,6 +35,7 @@
 #include <QtCore/qmath.h>
 #include <QDir>
 #include <QClipboard>
+#include <QOpenGLFramebufferObject>
 #include "interfaces/interfacesyphon.h"
 #include "objects/nxdocument.h"
 #include "misc/application.h"
@@ -272,6 +273,7 @@ public slots:
 
 public:
     InterfaceSyphon *interfaceSyphon;
+    QOpenGLFramebufferObject *syphonFbo = nullptr;
 public:
     void setPerformanceMode(bool _performanceMode);
     void toggleBorderlessMode();

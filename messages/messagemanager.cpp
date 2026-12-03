@@ -109,11 +109,12 @@ void MessageManager::outgoingMessage(const MessageManagerDestination &destinatio
                 message.setUrl(messagePattern.at(0), scriptEngine, aliases);
                 messagesCache.insert(messagePattern.at(0), message);
             }
-            if(message.parse(messagePattern, destination)) {
+            NetworkInterface *networkInterface = interfaces.value(message.getType());
+            if(networkInterface && message.parse(messagePattern, destination)) {
                 if(((NxObject*)destination.object)->getSelectedHover())
-                    interfaces[message.getType()]->send(message, &sentMessages);
+                    networkInterface->send(message, &sentMessages);
                 else
-                    interfaces[message.getType()]->send(message);
+                    networkInterface->send(message);
             }
         }
         if((((NxObject*)destination.object)->getSelectedHover()) && (sentMessages.count()))
